@@ -1,0 +1,44 @@
+# Blood toolchain for this playground. Install with `mise install`, then
+# use `blood` via `mise exec -- blood …` or an activated mise shell.
+# Still needs what mise can't provide: Xcode CLT (macOS SDK headers) on
+# macOS, and glibc headers on Linux. Blood itself needs Clang 16+ and,
+# for --target wasm32-*, a wasm32-capable Clang plus wasm-ld (lld) —
+# both pinned below via conda-forge so they shadow any older system
+# Clang and match each other.
+[tools]
+blood = "0.0.25"
+"conda:clang" = "19"
+"conda:lld" = "19"
+
+[env]
+# mise is the source of truth for the compiler version: never let a
+# project's `toolchain:` pin make Blood download a second copy into
+# ~/.blood. Bump the [tools] pin above to upgrade.
+BLOOD_TOOLCHAIN = "0.0.25"
+
+# Tasks run in the directory you invoke them from, so they work inside
+# Blood projects nested in this repo (tools/env come from this file).
+[tasks.new]
+description = "Create a Blood project: mise run new <path>"
+dir = "{{ cwd }}"
+run = "blood new"
+
+[tasks.test]
+description = "Inner loop: blood test (args pass through)"
+dir = "{{ cwd }}"
+run = "blood test"
+
+[tasks.check]
+description = "blood check (args pass through)"
+dir = "{{ cwd }}"
+run = "blood check"
+
+[tasks.lint]
+description = "blood lint (args pass through)"
+dir = "{{ cwd }}"
+run = "blood lint"
+
+[tasks.build]
+description = "blood build <entry> -o <out> (args pass through)"
+dir = "{{ cwd }}"
+run = "blood build"
